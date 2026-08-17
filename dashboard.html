@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>客服工单趋势分析 Dashboard</title>
+<style>
+  :root{
+    --surface:#fcfcfb; --page:#f9f9f7; --ink:#0b0b0b; --ink2:#52514e;
+    --muted:#898781; --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,0.10);
+    --blue:#2a78d6; --orange:#eb6834;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--page);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+  header{margin-bottom:22px}
+  h1{font-size:24px;font-weight:700;letter-spacing:-0.01em}
+  .subtitle{color:var(--ink2);font-size:13px;margin-top:6px}
+  .kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+  @media(max-width:800px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+  .kpi .lbl{font-size:12px;color:var(--muted)}
+  .kpi .val{font-size:30px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .sub{font-size:11px;color:var(--ink2);margin-top:2px}
+  .kpi .val.hl{color:var(--blue)}
+  .kpi .val.warn{color:#d03b3b}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+  .card h2{font-size:14px;font-weight:600;margin-bottom:4px}
+  .card .desc{font-size:12px;color:var(--muted);margin-bottom:12px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:800px){.grid-2{grid-template-columns:1fr}}
+  .hbar-list{display:flex;flex-direction:column;gap:8px}
+  .hbar{display:grid;grid-template-columns:72px 1fr 44px;align-items:center;gap:10px}
+  .hbar-label{font-size:12px;color:var(--ink2);text-align:right;white-space:nowrap}
+  .hbar-track{background:var(--page);border-radius:4px;height:18px;overflow:hidden}
+  .hbar-fill{height:100%;border-radius:4px 0 0 4px;transition:width .3s}
+  .hbar-val{font-size:12px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .donut-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .legend-row{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:var(--ink2)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .legend-dots{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin-bottom:8px}
+  .legend-dots i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .anomaly{border-left:4px solid;background:var(--surface);border:1px solid var(--border);border-left-width:4px;border-radius:10px;padding:14px 16px;margin-bottom:12px}
+  .anomaly-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .sev-badge{color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px}
+  .anomaly-title{font-size:14px;font-weight:600}
+  .anomaly-ev{font-size:12px;color:var(--ink2);margin:0 0 8px 18px}
+  .anomaly-basis,.anomaly-sug{font-size:12px;color:var(--ink2);margin-top:4px}
+  .anomaly-sug b{color:var(--blue)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--surface)}
+  td.desc{color:var(--ink2);max-width:340px}
+  td.p-high{color:#d03b3b;font-weight:600}
+  .table-wrap{max-height:480px;overflow:auto;border:1px solid var(--border);border-radius:8px}
+  .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>客服工单趋势分析 Dashboard</h1>
+    <div class="subtitle">分析周期 2024-06-01 ~ 2024-06-11 · 样本 50 条 · 生成于 2026/8/17 21:02:39 · 数据源 task5_tickets.json</div>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="lbl">工单总量</div><div class="val hl">50</div><div class="sub">2024-06-01 ~ 2024-06-11</div></div>
+    <div class="kpi"><div class="lbl">平均满意度</div><div class="val warn">2.36 / 5</div><div class="sub">中位数 2</div></div>
+    <div class="kpi"><div class="lbl">平均处理时长</div><div class="val">19.69h</div><div class="sub">中位数 7h</div></div>
+    <div class="kpi"><div class="lbl">未解决</div><div class="val warn">8<span style="font-size:14px">（16%）</span></div><div class="sub">集中在退款 / 物流</div></div>
+    <div class="kpi"><div class="lbl">高优先级占比</div><div class="val">62%</div><div class="sub">31 单</div></div>
+  </div>
+
+  <div class="card">
+    <h2>每日工单量趋势（总量 vs 支付问题）</h2>
+    <div class="desc">支付类工单 6/6 起密集出现，是本周期最值得警惕的时间性信号。</div>
+    <div class="legend-dots"><span><i style="background:#2a78d6"></i>总量</span><span><i style="background:#eb6834"></i>支付问题</span></div>
+    <svg viewBox="0 0 900 260" width="100%" role="img" aria-label="每日工单量趋势"><line x1="34" y1="230" x2="880" y2="230" stroke="#e1e0d9" stroke-width="1"/><text x="26" y="234" text-anchor="end" font-size="11" fill="#898781">0</text><line x1="34" y1="158.66666666666669" x2="880" y2="158.66666666666669" stroke="#e1e0d9" stroke-width="1"/><text x="26" y="162.66666666666669" text-anchor="end" font-size="11" fill="#898781">2</text><line x1="34" y1="87.33333333333334" x2="880" y2="87.33333333333334" stroke="#e1e0d9" stroke-width="1"/><text x="26" y="91.33333333333334" text-anchor="end" font-size="11" fill="#898781">4</text><line x1="34" y1="16" x2="880" y2="16" stroke="#e1e0d9" stroke-width="1"/><text x="26" y="20" text-anchor="end" font-size="11" fill="#898781">6</text><path d="M 34,230 L 34 123 L 118.60000000000001 123 L 203.20000000000002 87.33333333333334 L 287.79999999999995 51.66666666666666 L 372.40000000000003 87.33333333333334 L 457 51.66666666666666 L 541.5999999999999 51.66666666666666 L 626.1999999999999 51.66666666666666 L 710.8000000000001 51.66666666666666 L 795.4 16 L 880 51.66666666666666 L 880,230 Z" fill="#2a78d6" fill-opacity="0.10"/><polyline points="34,123 118.60000000000001,123 203.20000000000002,87.33333333333334 287.79999999999995,51.66666666666666 372.40000000000003,87.33333333333334 457,51.66666666666666 541.5999999999999,51.66666666666666 626.1999999999999,51.66666666666666 710.8000000000001,51.66666666666666 795.4,16 880,51.66666666666666" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><polyline points="34,230 118.60000000000001,230 203.20000000000002,194.33333333333334 287.79999999999995,194.33333333333334 372.40000000000003,194.33333333333334 457,158.66666666666669 541.5999999999999,158.66666666666669 626.1999999999999,158.66666666666669 710.8000000000001,158.66666666666669 795.4,158.66666666666669 880,123" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="34" cy="123" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>2024-06-01 总量 3 单</title></circle><circle cx="34" cy="230" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>2024-06-01 支付 0 单</title></circle><circle cx="118.60000000000001" cy="123" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>2024-06-02 总量 3 单</title></circle><circle cx="118.60000000000001" cy="230" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>2024-06-02 支付 0 单</title></circle><circle cx="203.20000000000002" cy="87.33333333333334" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>2024-06-03 总量 4 单</title></circle><circle cx="203.20000000000002" cy="194.33333333333334" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>2024-06-03 支付 1 单</title></circle><circle cx="287.79999999999995" cy="51.66666666666666" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>2024-06-04 总量 5 单</title></circle><circle cx="287.79999999999995" cy="194.33333333333334" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>2024-06-04 支付 1 单</title></circle><circle cx="372.40000000000003" cy="87.33333333333334" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>2024-06-05 总量 4 单</title></circle><circle cx="372.40000000000003" cy="194.33333333333334" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>2024-06-05 支付 1 单</title></circle><circle cx="457" cy="51.66666666666666" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>2024-06-06 总量 5 单</title></circle><circle cx="457" cy="158.66666666666669" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>2024-06-06 支付 2 单</title></circle><circle cx="541.5999999999999" cy="51.66666666666666" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>2024-06-07 总量 5 单</title></circle><circle cx="541.5999999999999" cy="158.66666666666669" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>2024-06-07 支付 2 单</title></circle><circle cx="626.1999999999999" cy="51.66666666666666" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>2024-06-08 总量 5 单</title></circle><circle cx="626.1999999999999" cy="158.66666666666669" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>2024-06-08 支付 2 单</title></circle><circle cx="710.8000000000001" cy="51.66666666666666" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>2024-06-09 总量 5 单</title></circle><circle cx="710.8000000000001" cy="158.66666666666669" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>2024-06-09 支付 2 单</title></circle><circle cx="795.4" cy="16" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>2024-06-10 总量 6 单</title></circle><circle cx="795.4" cy="158.66666666666669" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>2024-06-10 支付 2 单</title></circle><circle cx="880" cy="51.66666666666666" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>2024-06-11 总量 5 单</title></circle><circle cx="880" cy="123" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>2024-06-11 支付 3 单</title></circle><text x="886" y="51.66666666666666" font-size="11" fill="#52514e">总量 5</text><text x="886" y="117" font-size="11" fill="#52514e">支付 3</text><text x="34" y="252" text-anchor="middle" font-size="10" fill="#898781">06-01</text><text x="118.60000000000001" y="252" text-anchor="middle" font-size="10" fill="#898781">06-02</text><text x="203.20000000000002" y="252" text-anchor="middle" font-size="10" fill="#898781">06-03</text><text x="287.79999999999995" y="252" text-anchor="middle" font-size="10" fill="#898781">06-04</text><text x="372.40000000000003" y="252" text-anchor="middle" font-size="10" fill="#898781">06-05</text><text x="457" y="252" text-anchor="middle" font-size="10" fill="#898781">06-06</text><text x="541.5999999999999" y="252" text-anchor="middle" font-size="10" fill="#898781">06-07</text><text x="626.1999999999999" y="252" text-anchor="middle" font-size="10" fill="#898781">06-08</text><text x="710.8000000000001" y="252" text-anchor="middle" font-size="10" fill="#898781">06-09</text><text x="795.4" y="252" text-anchor="middle" font-size="10" fill="#898781">06-10</text><text x="880" y="252" text-anchor="middle" font-size="10" fill="#898781">06-11</text></svg>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>问题分类分布</h2>
+      <div class="desc">支付 + 退款退货合计占比 58%，是绝对大头。</div>
+      <div class="hbar-list"><div class="hbar">
+        <div class="hbar-label">支付问题</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:100.0%;background:#2a78d6" title="支付问题：16单"></div>
+        </div>
+        <div class="hbar-val">16</div>
+      </div><div class="hbar">
+        <div class="hbar-label">退款退货</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:81.3%;background:#2a78d6" title="退款退货：13单"></div>
+        </div>
+        <div class="hbar-val">13</div>
+      </div><div class="hbar">
+        <div class="hbar-label">物流查询</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:50.0%;background:#2a78d6" title="物流查询：8单"></div>
+        </div>
+        <div class="hbar-val">8</div>
+      </div><div class="hbar">
+        <div class="hbar-label">商品咨询</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:31.3%;background:#2a78d6" title="商品咨询：5单"></div>
+        </div>
+        <div class="hbar-val">5</div>
+      </div><div class="hbar">
+        <div class="hbar-label">账号问题</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:25.0%;background:#2a78d6" title="账号问题：4单"></div>
+        </div>
+        <div class="hbar-val">4</div>
+      </div><div class="hbar">
+        <div class="hbar-label">投诉</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:25.0%;background:#2a78d6" title="投诉：4单"></div>
+        </div>
+        <div class="hbar-val">4</div>
+      </div></div>
+    </div>
+    <div class="card">
+      <h2>优先级 &amp; 渠道构成</h2>
+      <div class="desc">高优占比 62%，渠道集中于在线与电话。</div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:space-around">
+        <div class="donut-wrap"><svg viewBox="0 0 150 150" width="150" role="img" aria-label="占比环形图"><path d="M 75.00 2.00 A 73 73 0 1 1 25.03 128.21 L 39.02 113.31 A 52.559999999999995 52.559999999999995 0 1 0 75.00 22.44 Z" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>高优先级：31（62%）</title></path><path d="M 25.03 128.21 A 73 73 0 0 1 25.03 21.79 L 39.02 36.69 A 52.559999999999995 52.559999999999995 0 0 0 39.02 113.31 Z" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>中优先级：13（26%）</title></path><path d="M 25.03 21.79 A 73 73 0 0 1 75.00 2.00 L 75.00 22.44 A 52.559999999999995 52.559999999999995 0 0 0 39.02 36.69 Z" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"><title>低优先级：6（12%）</title></path><text x="75" y="71" text-anchor="middle" font-size="22" font-weight="600" fill="#0b0b0b">50</text><text x="75" y="91" text-anchor="middle" font-size="11" fill="#898781">优先级</text></svg><div class="legend-row"><span class="legend"><i style="background:#2a78d6"></i>高优先级 62%</span><span class="legend"><i style="background:#eb6834"></i>中优先级 26%</span><span class="legend"><i style="background:#1baf7a"></i>低优先级 12%</span></div></div>
+        <div class="donut-wrap"><svg viewBox="0 0 150 150" width="150" role="img" aria-label="占比环形图"><path d="M 75.00 2.00 A 73 73 0 1 1 8.95 106.08 L 27.44 97.38 A 52.559999999999995 52.559999999999995 0 1 0 75.00 22.44 Z" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>在线：34（68%）</title></path><path d="M 8.95 106.08 A 73 73 0 0 1 75.00 2.00 L 75.00 22.44 A 52.559999999999995 52.559999999999995 0 0 0 27.44 97.38 Z" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>电话：16（32%）</title></path><text x="75" y="71" text-anchor="middle" font-size="22" font-weight="600" fill="#0b0b0b">50</text><text x="75" y="91" text-anchor="middle" font-size="11" fill="#898781">渠道</text></svg><div class="legend-row"><span class="legend"><i style="background:#2a78d6"></i>在线 68%</span><span class="legend"><i style="background:#eb6834"></i>电话 32%</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>各分类平均满意度（满分 5）</h2>
+      <div class="desc">退款 / 支付 / 物流明显低于中性 3 分。</div>
+      <div class="hbar-list"><div class="hbar">
+        <div class="hbar-label">支付问题</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:45.0%;background:#2a78d6" title="支付问题：2.25分"></div>
+        </div>
+        <div class="hbar-val">2.25</div>
+      </div><div class="hbar">
+        <div class="hbar-label">退款退货</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:40.0%;background:#2a78d6" title="退款退货：2分"></div>
+        </div>
+        <div class="hbar-val">2</div>
+      </div><div class="hbar">
+        <div class="hbar-label">物流查询</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:42.6%;background:#2a78d6" title="物流查询：2.13分"></div>
+        </div>
+        <div class="hbar-val">2.13</div>
+      </div><div class="hbar">
+        <div class="hbar-label">商品咨询</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:84.0%;background:#2a78d6" title="商品咨询：4.2分"></div>
+        </div>
+        <div class="hbar-val">4.2</div>
+      </div><div class="hbar">
+        <div class="hbar-label">账号问题</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:70.0%;background:#2a78d6" title="账号问题：3.5分"></div>
+        </div>
+        <div class="hbar-val">3.5</div>
+      </div><div class="hbar">
+        <div class="hbar-label">投诉</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:20.0%;background:#2a78d6" title="投诉：1分"></div>
+        </div>
+        <div class="hbar-val">1</div>
+      </div></div>
+    </div>
+    <div class="card">
+      <h2>各分类平均处理时长（小时）</h2>
+      <div class="desc">退款退货处理时长显著高于整体。</div>
+      <div class="hbar-list"><div class="hbar">
+        <div class="hbar-label">支付问题</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:11.6%;background:#eb6834" title="支付问题：5.25h"></div>
+        </div>
+        <div class="hbar-val">5.25</div>
+      </div><div class="hbar">
+        <div class="hbar-label">退款退货</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:100.0%;background:#eb6834" title="退款退货：45.23h"></div>
+        </div>
+        <div class="hbar-val">45.23</div>
+      </div><div class="hbar">
+        <div class="hbar-label">物流查询</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:54.2%;background:#eb6834" title="物流查询：24.5h"></div>
+        </div>
+        <div class="hbar-val">24.5</div>
+      </div><div class="hbar">
+        <div class="hbar-label">商品咨询</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:2.0%;background:#eb6834" title="商品咨询：0.9h"></div>
+        </div>
+        <div class="hbar-val">0.9</div>
+      </div><div class="hbar">
+        <div class="hbar-label">账号问题</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:11.1%;background:#eb6834" title="账号问题：5h"></div>
+        </div>
+        <div class="hbar-val">5</div>
+      </div><div class="hbar">
+        <div class="hbar-label">投诉</div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:50.9%;background:#eb6834" title="投诉：23h"></div>
+        </div>
+        <div class="hbar-val">23</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>处理时长 vs 满意度（散点，未解决高亮）</h2>
+    <div class="desc">处理时长与满意度相关系数 r = -0.54，处理时长与满意度呈明显负相关：拖得越久，满意度越低。</div>
+    <div class="legend-dots"><span><i style="background:#2a78d6"></i>已解决</span><span><i style="background:#d03b3b"></i>未解决</span></div>
+    <svg viewBox="0 0 560 300" width="100%" role="img" aria-label="处理时长与满意度散点图"><line x1="40" y1="142" x2="540" y2="142" stroke="#c3c2b7" stroke-width="1"/><text x="540" y="137" text-anchor="end" font-size="10" fill="#898781">中性 3 分</text><text x="32" y="268" text-anchor="end" font-size="10" fill="#898781">1</text><text x="32" y="207" text-anchor="end" font-size="10" fill="#898781">2</text><text x="32" y="146" text-anchor="end" font-size="10" fill="#898781">3</text><text x="32" y="85" text-anchor="end" font-size="10" fill="#898781">4</text><text x="32" y="24" text-anchor="end" font-size="10" fill="#898781">5</text><text x="40" y="294" font-size="10" fill="#898781">处理时长（小时，对数不适用）</text><circle cx="340.0" cy="203.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T001｜退款退货｜72h｜2分｜已解决</title></circle><circle cx="56.7" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T002｜物流查询｜4h｜3分｜已解决</title></circle><circle cx="44.2" cy="81.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T003｜商品咨询｜1h｜4分｜已解决</title></circle><circle cx="140.0" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T004｜退款退货｜24h｜3分｜已解决</title></circle><circle cx="48.3" cy="81.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T005｜账号问题｜2h｜4分｜已解决</title></circle><circle cx="240.0" cy="203.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T006｜物流查询｜48h｜2分｜已解决</title></circle><circle cx="440.0" cy="264.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T007｜退款退货｜96h｜1分｜已解决</title></circle><circle cx="52.5" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T008｜支付问题｜3h｜3分｜已解决</title></circle><circle cx="42.1" cy="20.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T009｜商品咨询｜0.5h｜5分｜已解决</title></circle><circle cx="140.0" cy="264.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T010｜投诉｜24h｜1分｜已解决</title></circle><circle cx="90.0" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T011｜退款退货｜12h｜3分｜已解决</title></circle><circle cx="65.0" cy="203.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T012｜支付问题｜6h｜2分｜已解决</title></circle><circle cx="73.3" cy="203.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T013｜物流查询｜8h｜2分｜已解决</title></circle><circle cx="48.3" cy="81.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T014｜退款退货｜2h｜4分｜已解决</title></circle><circle cx="44.2" cy="81.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T015｜商品咨询｜1h｜4分｜已解决</title></circle><circle cx="56.7" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T016｜支付问题｜4h｜3分｜已解决</title></circle><circle cx="140.0" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T017｜退款退货｜24h｜3分｜已解决</title></circle><circle cx="48.3" cy="81.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T018｜账号问题｜2h｜4分｜已解决</title></circle><circle cx="190.0" cy="264.0" r="4.5" fill="#d03b3b" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T019｜物流查询｜36h｜1分｜未解决</title></circle><circle cx="60.8" cy="203.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T020｜支付问题｜5h｜2分｜已解决</title></circle><circle cx="56.7" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T021｜退款退货｜4h｜3分｜已解决</title></circle><circle cx="73.3" cy="203.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T022｜支付问题｜8h｜2分｜已解决</title></circle><circle cx="44.2" cy="81.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T023｜商品咨询｜1h｜4分｜已解决</title></circle><circle cx="240.0" cy="264.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T024｜投诉｜48h｜1分｜已解决</title></circle><circle cx="44.2" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T025｜支付问题｜1h｜3分｜已解决</title></circle><circle cx="65.0" cy="203.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T026｜退款退货｜6h｜2分｜已解决</title></circle><circle cx="140.0" cy="203.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T027｜物流查询｜24h｜2分｜已解决</title></circle><circle cx="52.5" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T028｜支付问题｜3h｜3分｜已解决</title></circle><circle cx="90.0" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T029｜账号问题｜12h｜3分｜已解决</title></circle><circle cx="65.0" cy="264.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T030｜支付问题｜6h｜1分｜已解决</title></circle><circle cx="540.0" cy="264.0" r="4.5" fill="#d03b3b" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T031｜退款退货｜120h｜1分｜未解决</title></circle><circle cx="56.7" cy="203.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T032｜支付问题｜4h｜2分｜已解决</title></circle><circle cx="240.0" cy="203.0" r="4.5" fill="#d03b3b" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T033｜物流查询｜48h｜2分｜未解决</title></circle><circle cx="90.0" cy="264.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T034｜投诉｜12h｜1分｜已解决</title></circle><circle cx="73.3" cy="203.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T035｜支付问题｜8h｜2分｜已解决</title></circle><circle cx="140.0" cy="264.0" r="4.5" fill="#d03b3b" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T036｜退款退货｜24h｜1分｜未解决</title></circle><circle cx="65.0" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T037｜支付问题｜6h｜3分｜已解决</title></circle><circle cx="44.2" cy="81.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T038｜商品咨询｜1h｜4分｜已解决</title></circle><circle cx="190.0" cy="264.0" r="4.5" fill="#d03b3b" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T039｜退款退货｜36h｜1分｜未解决</title></circle><circle cx="52.5" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T040｜支付问题｜3h｜3分｜已解决</title></circle><circle cx="90.0" cy="203.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T041｜支付问题｜12h｜2分｜已解决</title></circle><circle cx="340.0" cy="264.0" r="4.5" fill="#d03b3b" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T042｜退款退货｜72h｜1分｜未解决</title></circle><circle cx="56.7" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T043｜物流查询｜4h｜3分｜已解决</title></circle><circle cx="73.3" cy="264.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T044｜投诉｜8h｜1分｜已解决</title></circle><circle cx="56.7" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T045｜账号问题｜4h｜3分｜已解决</title></circle><circle cx="65.0" cy="264.0" r="4.5" fill="#d03b3b" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T046｜支付问题｜6h｜1分｜未解决</title></circle><circle cx="440.0" cy="264.0" r="4.5" fill="#d03b3b" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T047｜退款退货｜96h｜1分｜未解决</title></circle><circle cx="44.2" cy="142.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T048｜支付问题｜1h｜3分｜已解决</title></circle><circle cx="140.0" cy="203.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T049｜物流查询｜24h｜2分｜已解决</title></circle><circle cx="73.3" cy="264.0" r="4.5" fill="#2a78d6" fill-opacity="0.85" stroke="#fcfcfb" stroke-width="2"><title>T050｜支付问题｜8h｜1分｜已解决</title></circle></svg>
+  </div>
+
+  <div class="card">
+    <h2>异常信号（需主管关注）</h2>
+    <div class="desc">共识别 5 条异常信号，按严重度排序。</div>
+    <div class="anomaly" style="border-left-color:#d03b3b">
+      <div class="anomaly-head">
+        <span class="sev-badge" style="background:#d03b3b">严重</span>
+        <span class="anomaly-title">支付问题高发且持续恶化</span>
+      </div>
+      <ul class="anomaly-ev"><li>支付问题共 16 单，占比 32%（全部分类第一）</li><li>后半段（2024-06-07 起）支付类共 11 单，较前半段 5 单明显上升</li><li>6/11 单日支付类达 3 单，为分析期峰值</li><li>其中“重复/多扣款”反复出现 5 次（T012、T022、T030、T046、T050），T046 明确提到“上个月也有过”</li></ul>
+      <div class="anomaly-basis"><b>判断依据：</b>分类占比超 25% 且后半段数量较前半段翻倍式增长，重复扣款类问题跨多日反复出现、并在 T046 中显式指向“历史反复”，符合“某类工单突然增多+反复出现”的双重异常特征。</div>
+      <div class="anomaly-sug"><b>建议：</b>优先排查支付网关对账与回调幂等逻辑，重点处理“重复扣款/扣款成功但订单未生成”两类缺陷；建议临时增设支付专项客服队列。</div>
+    </div><div class="anomaly" style="border-left-color:#d03b3b">
+      <div class="anomaly-head">
+        <span class="sev-badge" style="background:#d03b3b">严重</span>
+        <span class="anomaly-title">退款退货处理时长显著超标</span>
+      </div>
+      <ul class="anomaly-ev"><li>退款退货平均处理 45.23 小时，是整体均值 19.69 小时的 2.3 倍</li><li>单案最高达 120 小时（T031 运费垫付未退）</li><li>该分类未解决 5 单，占全部未解决工单的 62.5%</li></ul>
+      <div class="anomaly-basis"><b>判断依据：</b>平均处理时长超整体均值 1.5 倍阈值，且退款类未解决工单高度集中，说明退款链路存在系统性阻塞而非偶发。</div>
+      <div class="anomaly-sug"><b>建议：</b>梳理退款审核、运费报销的审批节点与超时 SLA，对超过 48 小时的退款单自动升级督办。</div>
+    </div><div class="anomaly" style="border-left-color:#ec835a">
+      <div class="anomaly-head">
+        <span class="sev-badge" style="background:#ec835a">关注</span>
+        <span class="anomaly-title">未解决工单占比偏高且满意度塌陷</span>
+      </div>
+      <ul class="anomaly-ev"><li>未解决 8 单，占比 16%</li><li>未解决工单平均满意度仅 1.13，远低于已解决工单的 2.6</li><li>未解决集中在：退款退货(5)、物流查询(2)、支付问题(1)</li></ul>
+      <div class="anomaly-basis"><b>判断依据：</b>未解决率超 15% 阈值；未解决与已解决工单的满意度差达 1 分以上，说明“拖着不解决”是满意度流失的主因之一。</div>
+      <div class="anomaly-sug"><b>建议：</b>建立未解决工单的 24h 复访机制，对退款、物流两类挂起单明确责任人与关闭时限。</div>
+    </div><div class="anomaly" style="border-left-color:#ec835a">
+      <div class="anomaly-head">
+        <span class="sev-badge" style="background:#ec835a">关注</span>
+        <span class="anomaly-title">满意度两极分化，问题集中在特定流程</span>
+      </div>
+      <ul class="anomaly-ev"><li>最低 投诉 平均 1 分，最高 商品咨询 平均 4.2 分，极差 3.2 分</li><li>低分分类：支付问题(2.25)、退款退货(2)、物流查询(2.13)、投诉(1)</li><li>高分分类：商品咨询(4.2)、账号问题(3.5)</li></ul>
+      <div class="anomaly-basis"><b>判断依据：</b>高分与低分分类极差超 1.5 分，说明问题并非整体服务质量差，而是退款、支付、物流等特定链路体验塌陷，具备明确的定向改进空间。</div>
+      <div class="anomaly-sug"><b>建议：</b>把满意度作为流程健康度指标，对低分分类（退款/支付/物流）设置专项提升目标，而非泛化培训。</div>
+    </div><div class="anomaly" style="border-left-color:#fab219">
+      <div class="anomaly-head">
+        <span class="sev-badge" style="background:#fab219">提示</span>
+        <span class="anomaly-title">客服机器人与响应体验引发投诉</span>
+      </div>
+      <ul class="anomaly-ev"><li>涉及机器人/客服态度的工单 4 单（T010、T026、T034、T044）</li><li>该类工单平均满意度仅 1.25 分</li><li>典型：T026“客服机器人一直让我重新描述问题”、T034“等了40分钟才有客服接”、T044“机器人一直回复同样的话”</li></ul>
+      <div class="anomaly-basis"><b>判断依据：</b>机器人/客服体验类工单 ≥3 单且满意度极低，用户抱怨集中在“机器人答非所问”和“人工响应慢”，是可复现的服务体验缺陷。</div>
+      <div class="anomaly-sug"><b>建议：</b>优化机器人转人工的触发条件，补充“退款/支付”场景的兜底转人工；监控人工首响时长。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>原始工单明细（50 条）</h2>
+    <div class="desc">供核查与下钻，含全部字段。</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>编号</th><th>创建时间</th><th>分类</th><th>优先级</th><th>时长(h)</th><th>满意度</th><th>渠道</th><th>状态</th><th>问题描述</th></tr></thead>
+        <tbody><tr>
+        <td>T001</td>
+        <td>2024-06-01 09:15</td>
+        <td>退款退货</td>
+        <td class="p-high">高</td>
+        <td>72</td>
+        <td>2</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">退货申请提交一周了还在审核中</td>
+      </tr><tr>
+        <td>T002</td>
+        <td>2024-06-01 10:30</td>
+        <td>物流查询</td>
+        <td class="">中</td>
+        <td>4</td>
+        <td>3</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">快递三天了没有任何物流更新</td>
+      </tr><tr>
+        <td>T003</td>
+        <td>2024-06-01 14:20</td>
+        <td>商品咨询</td>
+        <td class="">低</td>
+        <td>1</td>
+        <td>4</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">想问下这款面霜适不适合敏感肌</td>
+      </tr><tr>
+        <td>T004</td>
+        <td>2024-06-02 08:45</td>
+        <td>退款退货</td>
+        <td class="">中</td>
+        <td>24</td>
+        <td>3</td>
+        <td>电话</td>
+        <td>✅</td>
+        <td class="desc">收到的衣服和图片差太多了要退款</td>
+      </tr><tr>
+        <td>T005</td>
+        <td>2024-06-02 11:00</td>
+        <td>账号问题</td>
+        <td class="p-high">高</td>
+        <td>2</td>
+        <td>4</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">登录后一直提示验证码错误进不去</td>
+      </tr><tr>
+        <td>T006</td>
+        <td>2024-06-02 15:30</td>
+        <td>物流查询</td>
+        <td class="p-high">高</td>
+        <td>48</td>
+        <td>2</td>
+        <td>电话</td>
+        <td>✅</td>
+        <td class="desc">显示签收但我根本没收到</td>
+      </tr><tr>
+        <td>T007</td>
+        <td>2024-06-03 09:00</td>
+        <td>退款退货</td>
+        <td class="p-high">高</td>
+        <td>96</td>
+        <td>1</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">退货寄回去三天了钱还没退</td>
+      </tr><tr>
+        <td>T008</td>
+        <td>2024-06-03 10:15</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>3</td>
+        <td>3</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">付款成功但订单显示未支付</td>
+      </tr><tr>
+        <td>T009</td>
+        <td>2024-06-03 13:45</td>
+        <td>商品咨询</td>
+        <td class="">低</td>
+        <td>0.5</td>
+        <td>5</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">这个包能不能装15寸的笔记本</td>
+      </tr><tr>
+        <td>T010</td>
+        <td>2024-06-03 16:20</td>
+        <td>投诉</td>
+        <td class="p-high">高</td>
+        <td>24</td>
+        <td>1</td>
+        <td>电话</td>
+        <td>✅</td>
+        <td class="desc">客服态度很差 问了三遍都不回答</td>
+      </tr><tr>
+        <td>T011</td>
+        <td>2024-06-04 08:30</td>
+        <td>退款退货</td>
+        <td class="">中</td>
+        <td>12</td>
+        <td>3</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">质量问题退货运费应该你们出吧</td>
+      </tr><tr>
+        <td>T012</td>
+        <td>2024-06-04 09:45</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>6</td>
+        <td>2</td>
+        <td>电话</td>
+        <td>✅</td>
+        <td class="desc">微信支付扣了两次钱 订单只有一个</td>
+      </tr><tr>
+        <td>T013</td>
+        <td>2024-06-04 11:30</td>
+        <td>物流查询</td>
+        <td class="">中</td>
+        <td>8</td>
+        <td>2</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">下单五天了还没发货</td>
+      </tr><tr>
+        <td>T014</td>
+        <td>2024-06-04 14:00</td>
+        <td>退款退货</td>
+        <td class="">中</td>
+        <td>2</td>
+        <td>4</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">退款退到哪个账户了怎么查</td>
+      </tr><tr>
+        <td>T015</td>
+        <td>2024-06-04 16:45</td>
+        <td>商品咨询</td>
+        <td class="">低</td>
+        <td>1</td>
+        <td>4</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">这个充电器能不能给iPad用</td>
+      </tr><tr>
+        <td>T016</td>
+        <td>2024-06-05 09:10</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>4</td>
+        <td>3</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">用花呗支付提示失败 但余额够啊</td>
+      </tr><tr>
+        <td>T017</td>
+        <td>2024-06-05 10:30</td>
+        <td>退款退货</td>
+        <td class="">中</td>
+        <td>24</td>
+        <td>3</td>
+        <td>电话</td>
+        <td>✅</td>
+        <td class="desc">我要换尺码 不是退货 是换货</td>
+      </tr><tr>
+        <td>T018</td>
+        <td>2024-06-05 13:15</td>
+        <td>账号问题</td>
+        <td class="">中</td>
+        <td>2</td>
+        <td>4</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">手机号换了 怎么改绑定的手机号</td>
+      </tr><tr>
+        <td>T019</td>
+        <td>2024-06-05 15:45</td>
+        <td>物流查询</td>
+        <td class="p-high">高</td>
+        <td>36</td>
+        <td>1</td>
+        <td>电话</td>
+        <td>⏳ 未解决</td>
+        <td class="desc">包裹被退回了 我没让退啊</td>
+      </tr><tr>
+        <td>T020</td>
+        <td>2024-06-06 08:20</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>5</td>
+        <td>2</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">信用卡支付成功了但订单没生成</td>
+      </tr><tr>
+        <td>T021</td>
+        <td>2024-06-06 09:50</td>
+        <td>退款退货</td>
+        <td class="">低</td>
+        <td>4</td>
+        <td>3</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">退货运费太贵了 能不能便宜点</td>
+      </tr><tr>
+        <td>T022</td>
+        <td>2024-06-06 11:30</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>8</td>
+        <td>2</td>
+        <td>电话</td>
+        <td>✅</td>
+        <td class="desc">重复扣款 请帮我退回来</td>
+      </tr><tr>
+        <td>T023</td>
+        <td>2024-06-06 14:15</td>
+        <td>商品咨询</td>
+        <td class="">低</td>
+        <td>1</td>
+        <td>4</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">这个和那个套装有什么区别</td>
+      </tr><tr>
+        <td>T024</td>
+        <td>2024-06-06 16:00</td>
+        <td>投诉</td>
+        <td class="p-high">高</td>
+        <td>48</td>
+        <td>1</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">收到的商品是破损的 你们不检查就发货吗</td>
+      </tr><tr>
+        <td>T025</td>
+        <td>2024-06-07 09:00</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>1</td>
+        <td>3</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">付款页面一直转圈 付不了款</td>
+      </tr><tr>
+        <td>T026</td>
+        <td>2024-06-07 10:20</td>
+        <td>退款退货</td>
+        <td class="">中</td>
+        <td>6</td>
+        <td>2</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">我要退款 客服机器人一直让我重新描述问题</td>
+      </tr><tr>
+        <td>T027</td>
+        <td>2024-06-07 12:45</td>
+        <td>物流查询</td>
+        <td class="p-high">高</td>
+        <td>24</td>
+        <td>2</td>
+        <td>电话</td>
+        <td>✅</td>
+        <td class="desc">快递信息已经4天没更新了</td>
+      </tr><tr>
+        <td>T028</td>
+        <td>2024-06-07 14:30</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>3</td>
+        <td>3</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">用支付宝付的钱 显示扣款成功 但订单还是待支付</td>
+      </tr><tr>
+        <td>T029</td>
+        <td>2024-06-07 16:15</td>
+        <td>账号问题</td>
+        <td class="p-high">高</td>
+        <td>12</td>
+        <td>3</td>
+        <td>电话</td>
+        <td>✅</td>
+        <td class="desc">账号突然被冻结了 我什么都没做</td>
+      </tr><tr>
+        <td>T030</td>
+        <td>2024-06-08 08:45</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>6</td>
+        <td>1</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">下了两个订单 只想付一个 结果两个都扣钱了</td>
+      </tr><tr>
+        <td>T031</td>
+        <td>2024-06-08 10:00</td>
+        <td>退款退货</td>
+        <td class="p-high">高</td>
+        <td>120</td>
+        <td>1</td>
+        <td>电话</td>
+        <td>⏳ 未解决</td>
+        <td class="desc">退货快递费我垫付了 说好了退给我 到现在没退</td>
+      </tr><tr>
+        <td>T032</td>
+        <td>2024-06-08 11:30</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>4</td>
+        <td>2</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">银行卡已经扣款了但订单没成功</td>
+      </tr><tr>
+        <td>T033</td>
+        <td>2024-06-08 13:45</td>
+        <td>物流查询</td>
+        <td class="">中</td>
+        <td>48</td>
+        <td>2</td>
+        <td>在线</td>
+        <td>⏳ 未解决</td>
+        <td class="desc">快递显示异常 联系快递员也不接电话</td>
+      </tr><tr>
+        <td>T034</td>
+        <td>2024-06-08 15:20</td>
+        <td>投诉</td>
+        <td class="p-high">高</td>
+        <td>12</td>
+        <td>1</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">等了40分钟才有客服接 你们人手不够就别开在线客服</td>
+      </tr><tr>
+        <td>T035</td>
+        <td>2024-06-09 09:30</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>8</td>
+        <td>2</td>
+        <td>电话</td>
+        <td>✅</td>
+        <td class="desc">系统显示支付成功 但仓库说没收到订单 发不了货</td>
+      </tr><tr>
+        <td>T036</td>
+        <td>2024-06-09 10:45</td>
+        <td>退款退货</td>
+        <td class="p-high">高</td>
+        <td>24</td>
+        <td>1</td>
+        <td>在线</td>
+        <td>⏳ 未解决</td>
+        <td class="desc">七天无理由退货 你们不给退 凭什么</td>
+      </tr><tr>
+        <td>T037</td>
+        <td>2024-06-09 12:15</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>6</td>
+        <td>3</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">用花呗分了3期 但扣款金额不对</td>
+      </tr><tr>
+        <td>T038</td>
+        <td>2024-06-09 14:00</td>
+        <td>商品咨询</td>
+        <td class="">低</td>
+        <td>1</td>
+        <td>4</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">这个T恤洗了会缩水吗</td>
+      </tr><tr>
+        <td>T039</td>
+        <td>2024-06-09 15:45</td>
+        <td>退款退货</td>
+        <td class="p-high">高</td>
+        <td>36</td>
+        <td>1</td>
+        <td>电话</td>
+        <td>⏳ 未解决</td>
+        <td class="desc">商品还没收到就已经自动确认收货了 我要退款</td>
+      </tr><tr>
+        <td>T040</td>
+        <td>2024-06-10 08:30</td>
+        <td>支付问题</td>
+        <td class="">中</td>
+        <td>3</td>
+        <td>3</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">优惠券用了但付款时没减 怎么回事</td>
+      </tr><tr>
+        <td>T041</td>
+        <td>2024-06-10 09:45</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>12</td>
+        <td>2</td>
+        <td>电话</td>
+        <td>✅</td>
+        <td class="desc">微信扣了钱但订单取消了 钱什么时候退</td>
+      </tr><tr>
+        <td>T042</td>
+        <td>2024-06-10 11:20</td>
+        <td>退款退货</td>
+        <td class="p-high">高</td>
+        <td>72</td>
+        <td>1</td>
+        <td>在线</td>
+        <td>⏳ 未解决</td>
+        <td class="desc">退货运费垫付了28块 你们说要报销的 什么时候给</td>
+      </tr><tr>
+        <td>T043</td>
+        <td>2024-06-10 13:00</td>
+        <td>物流查询</td>
+        <td class="">中</td>
+        <td>4</td>
+        <td>3</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">显示正在派送 从早上8点到现在5点了还没到</td>
+      </tr><tr>
+        <td>T044</td>
+        <td>2024-06-10 14:30</td>
+        <td>投诉</td>
+        <td class="">中</td>
+        <td>8</td>
+        <td>1</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">机器人一直回复同样的话 根本解决不了问题 浪费我时间</td>
+      </tr><tr>
+        <td>T045</td>
+        <td>2024-06-10 16:00</td>
+        <td>账号问题</td>
+        <td class="p-high">高</td>
+        <td>4</td>
+        <td>3</td>
+        <td>电话</td>
+        <td>✅</td>
+        <td class="desc">别人用我的账号下了一单 不是我操作的</td>
+      </tr><tr>
+        <td>T046</td>
+        <td>2024-06-11 09:15</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>6</td>
+        <td>1</td>
+        <td>在线</td>
+        <td>⏳ 未解决</td>
+        <td class="desc">又出现重复扣款了 上个月也有过</td>
+      </tr><tr>
+        <td>T047</td>
+        <td>2024-06-11 10:30</td>
+        <td>退款退货</td>
+        <td class="p-high">高</td>
+        <td>96</td>
+        <td>1</td>
+        <td>电话</td>
+        <td>⏳ 未解决</td>
+        <td class="desc">退了一个星期了 退款还在处理中 你们是不是不想退</td>
+      </tr><tr>
+        <td>T048</td>
+        <td>2024-06-11 12:00</td>
+        <td>支付问题</td>
+        <td class="">中</td>
+        <td>1</td>
+        <td>3</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">结算页面打不开 刷新了好几次</td>
+      </tr><tr>
+        <td>T049</td>
+        <td>2024-06-11 14:20</td>
+        <td>物流查询</td>
+        <td class="p-high">高</td>
+        <td>24</td>
+        <td>2</td>
+        <td>电话</td>
+        <td>✅</td>
+        <td class="desc">改了收货地址 但快递还是往旧地址送</td>
+      </tr><tr>
+        <td>T050</td>
+        <td>2024-06-11 15:45</td>
+        <td>支付问题</td>
+        <td class="p-high">高</td>
+        <td>8</td>
+        <td>1</td>
+        <td>在线</td>
+        <td>✅</td>
+        <td class="desc">订单金额是199 扣了我299 多扣了100块</td>
+      </tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer style="text-align:center;color:var(--muted);font-size:12px;margin-top:24px">
+    客服工单趋势分析 · 由 analyze.js 自动生成 · 相对路径 · 零依赖
+  </footer>
+</div>
+</body>
+</html>

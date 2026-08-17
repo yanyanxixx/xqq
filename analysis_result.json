@@ -1,0 +1,468 @@
+{
+  "generated_at": "2026-08-17T13:02:39.721Z",
+  "meta": {
+    "source": "task5_tickets.json",
+    "total": 50,
+    "date_range": "2024-06-01 ~ 2024-06-11"
+  },
+  "overview": {
+    "total": 50,
+    "dateFrom": "2024-06-01",
+    "dateTo": "2024-06-11",
+    "avgSatisfaction": 2.36,
+    "medianSatisfaction": 2,
+    "avgResolution": 19.69,
+    "medianResolution": 7,
+    "unresolvedCount": 8,
+    "unresolvedRate": 16,
+    "highPriorityCount": 31,
+    "highPriorityRate": 62,
+    "categoriesCount": 6
+  },
+  "dimensions": {
+    "timeTrend": {
+      "daily": [
+        {
+          "date": "2024-06-01",
+          "weekday": "周六",
+          "count": 3,
+          "payment": 0,
+          "refund": 1,
+          "highPriority": 1,
+          "avgSat": 3
+        },
+        {
+          "date": "2024-06-02",
+          "weekday": "周日",
+          "count": 3,
+          "payment": 0,
+          "refund": 1,
+          "highPriority": 2,
+          "avgSat": 3
+        },
+        {
+          "date": "2024-06-03",
+          "weekday": "周一",
+          "count": 4,
+          "payment": 1,
+          "refund": 1,
+          "highPriority": 3,
+          "avgSat": 2.5
+        },
+        {
+          "date": "2024-06-04",
+          "weekday": "周二",
+          "count": 5,
+          "payment": 1,
+          "refund": 2,
+          "highPriority": 1,
+          "avgSat": 3
+        },
+        {
+          "date": "2024-06-05",
+          "weekday": "周三",
+          "count": 4,
+          "payment": 1,
+          "refund": 1,
+          "highPriority": 2,
+          "avgSat": 2.75
+        },
+        {
+          "date": "2024-06-06",
+          "weekday": "周四",
+          "count": 5,
+          "payment": 2,
+          "refund": 1,
+          "highPriority": 3,
+          "avgSat": 2.4
+        },
+        {
+          "date": "2024-06-07",
+          "weekday": "周五",
+          "count": 5,
+          "payment": 2,
+          "refund": 1,
+          "highPriority": 4,
+          "avgSat": 2.6
+        },
+        {
+          "date": "2024-06-08",
+          "weekday": "周六",
+          "count": 5,
+          "payment": 2,
+          "refund": 1,
+          "highPriority": 4,
+          "avgSat": 1.4
+        },
+        {
+          "date": "2024-06-09",
+          "weekday": "周日",
+          "count": 5,
+          "payment": 2,
+          "refund": 2,
+          "highPriority": 4,
+          "avgSat": 2.2
+        },
+        {
+          "date": "2024-06-10",
+          "weekday": "周一",
+          "count": 6,
+          "payment": 2,
+          "refund": 1,
+          "highPriority": 3,
+          "avgSat": 2.17
+        },
+        {
+          "date": "2024-06-11",
+          "weekday": "周二",
+          "count": 5,
+          "payment": 3,
+          "refund": 1,
+          "highPriority": 4,
+          "avgSat": 1.6
+        }
+      ],
+      "summary": {
+        "totalDays": 11,
+        "total": 50,
+        "avgDaily": 4.55,
+        "peak": {
+          "date": "2024-06-10",
+          "weekday": "周一",
+          "count": 6,
+          "payment": 2,
+          "refund": 1,
+          "highPriority": 3,
+          "avgSat": 2.17
+        },
+        "firstHalfAvg": 4,
+        "secondHalfAvg": 5.2,
+        "secondHalfPayment": 11,
+        "firstHalfPayment": 5
+      }
+    },
+    "category": [
+      {
+        "category": "支付问题",
+        "count": 16,
+        "share": 32,
+        "avgResolution": 5.25,
+        "medianResolution": 5.5,
+        "avgSatisfaction": 2.25,
+        "unresolved": 1,
+        "highPriority": 14
+      },
+      {
+        "category": "退款退货",
+        "count": 13,
+        "share": 26,
+        "avgResolution": 45.23,
+        "medianResolution": 24,
+        "avgSatisfaction": 2,
+        "unresolved": 5,
+        "highPriority": 7
+      },
+      {
+        "category": "物流查询",
+        "count": 8,
+        "share": 16,
+        "avgResolution": 24.5,
+        "medianResolution": 24,
+        "avgSatisfaction": 2.13,
+        "unresolved": 2,
+        "highPriority": 4
+      },
+      {
+        "category": "商品咨询",
+        "count": 5,
+        "share": 10,
+        "avgResolution": 0.9,
+        "medianResolution": 1,
+        "avgSatisfaction": 4.2,
+        "unresolved": 0,
+        "highPriority": 0
+      },
+      {
+        "category": "账号问题",
+        "count": 4,
+        "share": 8,
+        "avgResolution": 5,
+        "medianResolution": 3,
+        "avgSatisfaction": 3.5,
+        "unresolved": 0,
+        "highPriority": 3
+      },
+      {
+        "category": "投诉",
+        "count": 4,
+        "share": 8,
+        "avgResolution": 23,
+        "medianResolution": 18,
+        "avgSatisfaction": 1,
+        "unresolved": 0,
+        "highPriority": 3
+      }
+    ],
+    "priority": [
+      {
+        "priority": "高",
+        "count": 31,
+        "share": 62,
+        "avgSatisfaction": 1.87,
+        "avgResolution": 26.77
+      },
+      {
+        "priority": "中",
+        "count": 13,
+        "share": 26,
+        "avgSatisfaction": 2.77,
+        "avgResolution": 11.23
+      },
+      {
+        "priority": "低",
+        "count": 6,
+        "share": 12,
+        "avgSatisfaction": 4,
+        "avgResolution": 1.42
+      }
+    ],
+    "channel": [
+      {
+        "channel": "在线",
+        "count": 34,
+        "share": 68,
+        "avgSatisfaction": 2.56,
+        "avgResolution": 14.07
+      },
+      {
+        "channel": "电话",
+        "count": 16,
+        "share": 32,
+        "avgSatisfaction": 1.94,
+        "avgResolution": 31.63
+      }
+    ],
+    "satisfaction": {
+      "distribution": [
+        {
+          "score": 5,
+          "count": 1
+        },
+        {
+          "score": 4,
+          "count": 7
+        },
+        {
+          "score": 3,
+          "count": 15
+        },
+        {
+          "score": 2,
+          "count": 13
+        },
+        {
+          "score": 1,
+          "count": 14
+        }
+      ],
+      "overall": 2.36
+    },
+    "resolution": {
+      "buckets": [
+        {
+          "label": "≤1小时",
+          "min": 0,
+          "max": 1,
+          "count": 1
+        },
+        {
+          "label": "1–6小时",
+          "min": 1,
+          "max": 6,
+          "count": 19
+        },
+        {
+          "label": "6–24小时",
+          "min": 6,
+          "max": 24,
+          "count": 14
+        },
+        {
+          "label": "24–72小时",
+          "min": 24,
+          "max": 72,
+          "count": 11
+        },
+        {
+          "label": ">72小时",
+          "min": 72,
+          "max": null,
+          "count": 5
+        }
+      ],
+      "overallAvg": 19.69,
+      "median": 7
+    },
+    "correlation": {
+      "resolutionVsSatisfaction": -0.54,
+      "byBucket": [
+        {
+          "label": "≤1小时",
+          "avgSatisfaction": 5,
+          "count": 1
+        },
+        {
+          "label": "1–6小时",
+          "avgSatisfaction": 3.26,
+          "count": 19
+        },
+        {
+          "label": "6–24小时",
+          "avgSatisfaction": 1.86,
+          "count": 14
+        },
+        {
+          "label": "24–72小时",
+          "avgSatisfaction": 1.73,
+          "count": 11
+        },
+        {
+          "label": ">72小时",
+          "avgSatisfaction": 1.2,
+          "count": 5
+        }
+      ],
+      "unresolvedAvgSat": 1.13,
+      "resolvedAvgSat": 2.6,
+      "note": "处理时长与满意度呈明显负相关：拖得越久，满意度越低"
+    }
+  },
+  "anomalies": [
+    {
+      "id": "A1",
+      "severity": "critical",
+      "title": "支付问题高发且持续恶化",
+      "category": "支付问题",
+      "evidence": [
+        "支付问题共 16 单，占比 32%（全部分类第一）",
+        "后半段（2024-06-07 起）支付类共 11 单，较前半段 5 单明显上升",
+        "6/11 单日支付类达 3 单，为分析期峰值",
+        "其中“重复/多扣款”反复出现 5 次（T012、T022、T030、T046、T050），T046 明确提到“上个月也有过”"
+      ],
+      "basis": "分类占比超 25% 且后半段数量较前半段翻倍式增长，重复扣款类问题跨多日反复出现、并在 T046 中显式指向“历史反复”，符合“某类工单突然增多+反复出现”的双重异常特征。",
+      "suggestion": "优先排查支付网关对账与回调幂等逻辑，重点处理“重复扣款/扣款成功但订单未生成”两类缺陷；建议临时增设支付专项客服队列。"
+    },
+    {
+      "id": "A2",
+      "severity": "critical",
+      "title": "退款退货处理时长显著超标",
+      "category": "退款退货",
+      "evidence": [
+        "退款退货平均处理 45.23 小时，是整体均值 19.69 小时的 2.3 倍",
+        "单案最高达 120 小时（T031 运费垫付未退）",
+        "该分类未解决 5 单，占全部未解决工单的 62.5%"
+      ],
+      "basis": "平均处理时长超整体均值 1.5 倍阈值，且退款类未解决工单高度集中，说明退款链路存在系统性阻塞而非偶发。",
+      "suggestion": "梳理退款审核、运费报销的审批节点与超时 SLA，对超过 48 小时的退款单自动升级督办。"
+    },
+    {
+      "id": "A3",
+      "severity": "serious",
+      "title": "未解决工单占比偏高且满意度塌陷",
+      "category": "跨分类",
+      "evidence": [
+        "未解决 8 单，占比 16%",
+        "未解决工单平均满意度仅 1.13，远低于已解决工单的 2.6",
+        "未解决集中在：退款退货(5)、物流查询(2)、支付问题(1)"
+      ],
+      "basis": "未解决率超 15% 阈值；未解决与已解决工单的满意度差达 1 分以上，说明“拖着不解决”是满意度流失的主因之一。",
+      "suggestion": "建立未解决工单的 24h 复访机制，对退款、物流两类挂起单明确责任人与关闭时限。"
+    },
+    {
+      "id": "A4",
+      "severity": "serious",
+      "title": "满意度两极分化，问题集中在特定流程",
+      "category": "服务质量",
+      "evidence": [
+        "最低 投诉 平均 1 分，最高 商品咨询 平均 4.2 分，极差 3.2 分",
+        "低分分类：支付问题(2.25)、退款退货(2)、物流查询(2.13)、投诉(1)",
+        "高分分类：商品咨询(4.2)、账号问题(3.5)"
+      ],
+      "basis": "高分与低分分类极差超 1.5 分，说明问题并非整体服务质量差，而是退款、支付、物流等特定链路体验塌陷，具备明确的定向改进空间。",
+      "suggestion": "把满意度作为流程健康度指标，对低分分类（退款/支付/物流）设置专项提升目标，而非泛化培训。"
+    },
+    {
+      "id": "A5",
+      "severity": "warning",
+      "title": "客服机器人与响应体验引发投诉",
+      "category": "投诉",
+      "evidence": [
+        "涉及机器人/客服态度的工单 4 单（T010、T026、T034、T044）",
+        "该类工单平均满意度仅 1.25 分",
+        "典型：T026“客服机器人一直让我重新描述问题”、T034“等了40分钟才有客服接”、T044“机器人一直回复同样的话”"
+      ],
+      "basis": "机器人/客服体验类工单 ≥3 单且满意度极低，用户抱怨集中在“机器人答非所问”和“人工响应慢”，是可复现的服务体验缺陷。",
+      "suggestion": "优化机器人转人工的触发条件，补充“退款/支付”场景的兜底转人工；监控人工首响时长。"
+    }
+  ],
+  "recurring_clusters": [
+    {
+      "key": "重复/多扣款",
+      "count": 5,
+      "tickets": [
+        "T012",
+        "T022",
+        "T030",
+        "T046",
+        "T050"
+      ],
+      "avgSatisfaction": 1.4
+    },
+    {
+      "key": "支付成功但订单异常",
+      "count": 4,
+      "tickets": [
+        "T008",
+        "T020",
+        "T028",
+        "T035"
+      ],
+      "avgSatisfaction": 2.5
+    },
+    {
+      "key": "退款/退运费迟迟未到账",
+      "count": 5,
+      "tickets": [
+        "T001",
+        "T007",
+        "T031",
+        "T039",
+        "T047"
+      ],
+      "avgSatisfaction": 1.2
+    },
+    {
+      "key": "物流长时间无更新/未发货",
+      "count": 5,
+      "tickets": [
+        "T002",
+        "T006",
+        "T013",
+        "T019",
+        "T027"
+      ],
+      "avgSatisfaction": 2
+    },
+    {
+      "key": "机器人/客服体验差",
+      "count": 4,
+      "tickets": [
+        "T010",
+        "T026",
+        "T034",
+        "T044"
+      ],
+      "avgSatisfaction": 1.25
+    }
+  ]
+}
